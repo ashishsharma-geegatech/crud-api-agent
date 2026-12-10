@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD API Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px auto;
+            max-width: 800px;
+            padding: 0 20px;
+            background: #f8fafc;
+            color: #333;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: #64748b;
+            margin-top: 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            outline: none;
+            background: #fff;
+        }
+
+        button {
+            margin-top: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #log {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background: #0f172a;
+            color: #38bdf8;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>CRUD API Generator</h2>
+    <p>Paste a SQL table definition or describe your fields below:</p>
+
+    <textarea id="schemaInput" placeholder="CREATE TABLE samuh_repayments (
+    id UUID PRIMARY KEY,
+    loan_id UUID NOT NULL,
+    amount_paid FLOAT NOT NULL,
+    payment_mode VARCHAR(20) DEFAULT 'CASH',
+    collected_at DATETIME NOT NULL
+);"></textarea>
+
+    <br>
+    <button id="generateBtn" onclick="sendSchema()">Generate CRUD API</button>
+
+    <div id="log"></div>
+
+    <script>
+        async function sendSchema() {
+            const input = document.getElementById("schemaInput").value.trim();
+            const btn = document.getElementById("generateBtn");
+            const log = document.getElementById("log");
+
+            if (!input) {
+                alert("Please paste your schema or prompt first.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Generating...";
+            log.style.display = "block";
+            log.innerText = "Processing schema and generating files...";
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/v1/agent/generate-crud", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: input })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log.innerText = " Success!\n\n" + JSON.stringify(data, null, 2);
+                } else {
+                    log.innerText = " Error:\n" + JSON.stringify(data, null, 2);
+                }
+            } catch (err) {
+                log.innerText = " Request failed: " + err.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Generate CRUD API";
+            }
+        }
+    </script>
+</body>
+
+</html>
